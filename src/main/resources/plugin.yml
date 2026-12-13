@@ -1,0 +1,15 @@
+name: AdvancedPets
+version: '0.1.0'
+main: me.server.advpets.AdvancedPets
+api-version: '26.3'
+softdepend: [floodgate]
+commands:
+  pet:
+    description: AdvancedPets
+permissions:
+  advancedpets.use: { default: true }
+  advancedpets.admin.give: { default: op }
+  advancedpets.admin.crystal: { default: op }
+  advancedpets.admin.remove: { default: op }
+  advancedpets.admin.reload: { default: op }
+  advancedpets.admin.list: { default: op }

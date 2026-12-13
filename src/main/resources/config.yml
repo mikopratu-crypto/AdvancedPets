@@ -1,0 +1,29 @@
+settings:
+  max-stored-pets: 50
+  follow-start-distance: 3
+  teleport-distance: 20
+capture:
+  enabled: true
+  default-success-rate: 100
+  allow-bosses: true
+  block-targeting-mobs: false   # true = ห้ามจับตัวที่กำลังเล็งเป้า
+  blacklist: [ENDER_DRAGON]     # ไม่รองรับ: ย้ายเป็นสัตว์เลี้ยงไม่ปลอดภัย
+  entity-rates:
+    WARDEN: 25
+    WITHER: 10
+crystals:                       # bonus = ตัวคูณโอกาสจับ
+  basic: { name: "Basic Capture Crystal", bonus: 1.0, uses: 1 }
+  advanced: { name: "Advanced Capture Crystal", bonus: 1.2, uses: 3 }
+  rare: { name: "Rare Capture Crystal", bonus: 1.5, uses: 5 }
+  legendary: { name: "Legendary Capture Crystal", bonus: 2.0, uses: 8 }
+  mythic: { name: "Mythic Capture Crystal", bonus: 3.0, uses: 10 }
+craft-basic-crystal: true       # กระจก 8 ล้อมไข่มุกเอนเดอร์
+rarity:                         # weight = โอกาสสุ่มได้, catch = ตัวคูณโอกาสจับ
+  COMMON: { weight: 50, catch: 1.0, color: white }
+  UNCOMMON: { weight: 25, catch: 0.9, color: green }
+  RARE: { weight: 15, catch: 0.75, color: blue }
+  EPIC: { weight: 7, catch: 0.6, color: dark_purple }
+  LEGENDARY: { weight: 2, catch: 0.45, color: gold }
+  MYTHIC: { weight: 1, catch: 0.3, color: light_purple }
+database:
+  file: pets.db

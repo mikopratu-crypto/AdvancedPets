@@ -1,0 +1,100 @@
+package me.server.advpets;
+
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.*;
+import org.bukkit.event.inventory.*;
+import org.bukkit.inventory.*;
+import java.util.*;
+
+final class PetGUI implements Listener {
+    record Option(String label, String lore, Material icon, Runnable action) {}
+    private static final class Holder implements InventoryHolder {
+        List<Option> options; Inventory inv;
+        @Override public Inventory getInventory() { return inv; }
+    }
+    private final AdvancedPets plugin;
+    PetGUI(AdvancedPets plugin) { this.plugin = plugin; }
+
+    private static Material icon(Pet p) {
+        Material egg = Material.matchMaterial(p.type + "_SPAWN_EGG");
+        return egg != null ? egg : Material.NAME_TAG;
+    }
+
+    void list(Player p, int page) {
+        List<Pet> pets = new ArrayList<>(plugin.pets.of(p.getUniqueId()));
+        pets.sort(Comparator.comparing((Pet x) -> !x.favorite));
+        List<Option> options = new ArrayList<>();
+        for (int i = page * 45; i < Math.min(pets.size(), page * 45 + 45); i++) {
+            Pet pet = pets.get(i);
+            options.add(new Option((pet.favorite ? "★ " : "") + pet.name, "Lv." + pet.level + " " + pet.rarity + " " + pet.type,
+                    icon(pet), () -> detail(p, pet)));
+        }
+        if (page > 0) options.add(new Option("หน้าก่อน", "", Material.ARROW, () -> list(p, page - 1)));
+        if ((page + 1) * 45 < pets.size()) options.add(new Option("หน้าต่อไป", "", Material.ARROW, () -> list(p, page + 1)));
+        options.add(new Option("ปิดเมนู", "สัตว์ทั้งหมด " + pets.size() + " ตัว", Material.BARRIER, () -> {}));
+        show(p, "My Pets", options);
+    }
+
+    void detail(Player p, Pet pet) {
+        if (!plugin.pets.of(p.getUniqueId()).contains(pet)) return;
+        boolean out = plugin.pets.isOut(pet);
+        show(p, pet.name, new ArrayList<>(List.of(
+                new Option("ข้อมูล", pet.type + " | " + pet.rarity + " | Lv." + pet.level + " | EXP " + pet.exp,
+                        icon(pet), () -> detail(p, pet)),
+                new Option(out ? "เก็บสัตว์" : "เรียกสัตว์", "เรียกได้ครั้งละ 1 ตัว", Material.LEAD, () -> {
+                    if (plugin.pets.isOut(pet)) plugin.pets.dismiss(pet.owner);
+                    else {
+                        String error = plugin.pets.summon(p, pet);
+                        if (error != null) p.sendMessage(error);
+                    }
+                }),
+                new Option(pet.favorite ? "เลิกเป็นตัวโปรด" : "ตั้งเป็นตัวโปรด", "ตัวโปรดแสดงก่อน", Material.NETHER_STAR, () -> {
+                    pet.favorite = !pet.favorite;
+                    plugin.database.save(pet);
+                    detail(p, pet);
+                }),
+                new Option("เปลี่ยนชื่อ", "เรียกออกมา แล้วพิมพ์ /pet rename ชื่อ", Material.NAME_TAG, () -> detail(p, pet)),
+                new Option("ปล่อยสัตว์", "ต้องยืนยันอีกครั้ง", Material.TNT, () -> show(p, "ยืนยันปล่อยสัตว์?", List.of(
+                        new Option("ยืนยัน", "กู้คืนไม่ได้", Material.TNT, () -> {
+                            if (plugin.pets.of(p.getUniqueId()).contains(pet)) plugin.pets.remove(pet);
+                        }),
+                        new Option("ยกเลิก", "", Material.ARROW, () -> detail(p, pet))))),
+                new Option("กลับ", "", Material.ARROW, () -> list(p, 0)))));
+    }
+
+    private void show(Player p, String title, List<Option> options) {
+        if (Bukkit.getPluginManager().isPluginEnabled("floodgate")
+                && FloodgateHook.send(plugin, p, title, options)) return;
+        Holder h = new Holder();
+        h.options = options;
+        h.inv = Bukkit.createInventory(h, Math.max(9, (options.size() + 8) / 9 * 9), Component.text(title));
+        for (int i = 0; i < options.size(); i++) {
+            Option o = options.get(i);
+            ItemStack item = new ItemStack(o.icon());
+            item.editMeta(m -> {
+                m.displayName(Component.text(o.label()));
+                m.lore(List.of(Component.text(o.lore())));
+            });
+            h.inv.setItem(i, item);
+        }
+        p.openInventory(h.inv);
+    }
+
+    @EventHandler public void onDrag(InventoryDragEvent e) {
+        if (e.getInventory().getHolder() instanceof Holder) e.setCancelled(true);
+    }
+    @EventHandler public void onClick(InventoryClickEvent e) {
+        if (!(e.getInventory().getHolder() instanceof Holder h)) return;
+        e.setCancelled(true);
+        int slot = e.getRawSlot();
+        if (slot < 0 || slot >= h.options.size()) return;
+        Player p = (Player) e.getWhoClicked();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            p.closeInventory();
+            h.options.get(slot).action().run();
+        });
+    }
+}
