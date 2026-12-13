@@ -14,7 +14,7 @@ final class PetCommand implements TabExecutor {
         String sub = a.length == 0 ? "menu" : a[0].toLowerCase(Locale.ROOT);
         if (sub.equals("admin")) { admin(s, a); return true; }
         if (!(s instanceof Player p) || sub.equals("help")) {
-            s.sendMessage("/pet [menu|list|capture|summon [id]|dismiss|info|rename <ชื่อ>|help]");
+            s.sendMessage("/pet [menu|list|capture|summon [id]|ride|dismiss|info|rename <ชื่อ>|help]");
             s.sendMessage("/pet admin give <ผู้เล่น> <entity> [จำนวน] | crystal <ผู้เล่น> <ระดับ> [จำนวน] | remove <ผู้เล่น> <id> | list | reload");
             return true;
         }
@@ -39,6 +39,10 @@ final class PetCommand implements TabExecutor {
                     if (error != null) p.sendMessage(error);
                 }
             }
+            case "ride" -> {
+                String error = plugin.riding.ride(p);
+                if (error != null) p.sendMessage(error);
+            }
             case "dismiss" -> p.sendMessage(plugin.pets.dismiss(p.getUniqueId()) ? "เก็บสัตว์แล้ว" : "ไม่มีสัตว์ที่เรียกอยู่");
             case "info" -> {
                 Pet pet = plugin.pets.current(p.getUniqueId());
@@ -55,7 +59,7 @@ final class PetCommand implements TabExecutor {
                     plugin.pets.summon(p, pet);
                 }
             }
-            default -> p.sendMessage("คำสั่งนี้ยังไม่มีในเฟส 1 ดู /pet help");
+            default -> p.sendMessage("คำสั่งนี้ยังไม่มีในเฟสนี้ ดู /pet help");
         }
         return true;
     }
@@ -130,7 +134,7 @@ final class PetCommand implements TabExecutor {
 
     @Override public List<String> onTabComplete(CommandSender s, Command c, String label, String[] a) {
         List<String> base = a.length == 1
-                ? List.of("menu", "list", "capture", "summon", "dismiss", "info", "rename", "help", "admin")
+                ? List.of("menu", "list", "capture", "summon", "ride", "dismiss", "info", "rename", "help", "admin")
                 : a.length == 2 && a[0].equals("admin") ? List.of("give", "crystal", "remove", "list", "reload") : null;
         return base == null ? null : base.stream().filter(x -> x.startsWith(a[a.length - 1])).toList();
     }

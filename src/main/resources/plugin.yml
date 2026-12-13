@@ -1,5 +1,5 @@
 name: AdvancedPets
-version: '0.1.0'
+version: '0.2.0'
 main: me.server.advpets.AdvancedPets
 api-version: '26.3'
 softdepend: [floodgate]

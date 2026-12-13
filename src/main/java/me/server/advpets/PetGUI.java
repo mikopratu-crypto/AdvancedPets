@@ -51,6 +51,10 @@ final class PetGUI implements Listener {
                         if (error != null) p.sendMessage(error);
                     }
                 }),
+                new Option("ขี่สัตว์", "ต้องเรียกตัวนี้ออกมาก่อน", Material.SADDLE, () -> {
+                    String error = plugin.pets.isOut(pet) ? plugin.riding.ride(p) : "เรียกสัตว์ตัวนี้ก่อน";
+                    if (error != null) p.sendMessage(error);
+                }),
                 new Option(pet.favorite ? "เลิกเป็นตัวโปรด" : "ตั้งเป็นตัวโปรด", "ตัวโปรดแสดงก่อน", Material.NETHER_STAR, () -> {
                     pet.favorite = !pet.favorite;
                     plugin.database.save(pet);

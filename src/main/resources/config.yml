@@ -25,5 +25,17 @@ rarity:                         # weight = โอกาสสุ่มได้,
   EPIC: { weight: 7, catch: 0.6, color: dark_purple }
   LEGENDARY: { weight: 2, catch: 0.45, color: gold }
   MYTHIC: { weight: 1, catch: 0.3, color: light_purple }
+riding:
+  enabled: true
+  speed: 0.4
+  jump: 0.6
+  blocked: []
+  flying: [PARROT, BEE, BAT, ALLAY, PHANTOM, GHAST, HAPPY_GHAST, BLAZE, VEX, WITHER]
+  swimming: [DOLPHIN, AXOLOTL, TURTLE, SQUID, GLOW_SQUID, COD, SALMON, PUFFERFISH, TROPICAL_FISH, GUARDIAN, ELDER_GUARDIAN, DROWNED]
+  types:
+    HORSE: { speed: 0.55, jump: 0.8 }
+    WOLF: { speed: 0.6 }
+    CAMEL: { jump: 0.95 }
+    SLIME: { jump: 1.1 }
 database:
   file: pets.db

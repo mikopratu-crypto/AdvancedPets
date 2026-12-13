@@ -17,8 +17,17 @@ final class PetListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onUse(PlayerInteractEntityEvent e) {
         Entity target = e.getRightClicked();
-        if (plugin.pets.isPet(target)) { e.setCancelled(true); return; }
         Player p = e.getPlayer();
+        if (plugin.pets.isPet(target)) {
+            e.setCancelled(true);
+            // คลิกขวาสัตว์ของตัวเองเพื่อขี่
+            if (e.getHand() == org.bukkit.inventory.EquipmentSlot.HAND && !p.isSneaking()
+                    && target.equals(plugin.pets.mob(p.getUniqueId()))) {
+                String problem = plugin.riding.ride(p);
+                if (problem != null) p.sendMessage(problem);
+            }
+            return;
+        }
         ItemStack item = p.getInventory().getItem(e.getHand());
         String tier = plugin.tierOf(item);
         if (tier == null) return;

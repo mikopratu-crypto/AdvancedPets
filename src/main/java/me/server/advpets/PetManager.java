@@ -27,6 +27,7 @@ final class PetManager {
     boolean isPet(Entity e) { return e.getPersistentDataContainer().has(petKey); }
     boolean isOut(Pet p) { return activePet.get(p.owner) == p; }
     Pet current(UUID owner) { return activePet.get(owner); }
+    Mob mob(UUID owner) { return active.get(owner); }
 
     Pet create(UUID owner, EntityType type, String rarity, String snapshot) {
         Pet p = new Pet();
@@ -95,6 +96,7 @@ final class PetManager {
         activePet.remove(owner);
         Mob m = active.remove(owner);
         if (m == null) return false;
+        m.eject();
         m.remove();
         return true;
     }
@@ -114,6 +116,8 @@ final class PetManager {
             Player p = Bukkit.getPlayer(id);
             Mob m = active.get(id);
             if (p == null || !m.isValid()) { dismiss(id); continue; }
+            if (m.getPassengers().contains(p)) continue;
+            m.setGravity(true);
             if (p.getWorld() != m.getWorld() || p.getLocation().distanceSquared(m.getLocation()) > far * far) {
                 m.teleport(p.getLocation());
             } else if (p.getLocation().distanceSquared(m.getLocation()) > near * near) {
