@@ -42,7 +42,7 @@ final class PetGUI implements Listener {
         if (!plugin.pets.of(p.getUniqueId()).contains(pet)) return;
         boolean out = plugin.pets.isOut(pet);
         show(p, pet.name, new ArrayList<>(List.of(
-                new Option("ข้อมูล", pet.type + " | " + pet.rarity + " | Lv." + pet.level + " | EXP " + pet.exp,
+                new Option("ข้อมูล", pet.type + " | " + pet.rarity + " | Lv." + pet.level + " | EXP " + pet.exp + "/" + plugin.progress.needed(pet),
                         icon(pet), () -> detail(p, pet)),
                 new Option(out ? "เก็บสัตว์" : "เรียกสัตว์", "เรียกได้ครั้งละ 1 ตัว", Material.LEAD, () -> {
                     if (plugin.pets.isOut(pet)) plugin.pets.dismiss(pet.owner);
@@ -55,6 +55,7 @@ final class PetGUI implements Listener {
                     String error = plugin.pets.isOut(pet) ? plugin.riding.ride(p) : "เรียกสัตว์ตัวนี้ก่อน";
                     if (error != null) p.sendMessage(error);
                 }),
+                new Option("Stats และอัปเกรด", "แต้มเหลือ " + pet.points, Material.EXPERIENCE_BOTTLE, () -> stats(p, pet, 1)),
                 new Option(pet.favorite ? "เลิกเป็นตัวโปรด" : "ตั้งเป็นตัวโปรด", "ตัวโปรดแสดงก่อน", Material.NETHER_STAR, () -> {
                     pet.favorite = !pet.favorite;
                     plugin.database.save(pet);
@@ -67,6 +68,32 @@ final class PetGUI implements Listener {
                         }),
                         new Option("ยกเลิก", "", Material.ARROW, () -> detail(p, pet))))),
                 new Option("กลับ", "", Material.ARROW, () -> list(p, 0)))));
+    }
+
+    void stats(Player p, Pet pet, int step) {
+        if (!plugin.pets.of(p.getUniqueId()).contains(pet)) return;
+        List<Option> options = new ArrayList<>();
+        for (PetStat stat : PetStat.values()) {
+            int now = pet.stat(stat);
+            String lore = stat.active ? "ตอนนี้ " + now + " -> " + (now + Math.min(step, pet.points)) : "เปิดในเฟส 4";
+            options.add(new Option(stat.label + ": " + now, lore, stat.icon, () -> {
+                String error = plugin.progress.upgrade(pet, stat, step);
+                if (error != null) p.sendMessage(error);
+                stats(p, pet, step);
+            }));
+        }
+        int next = step == 1 ? 5 : step == 5 ? 25 : 1;
+        options.add(new Option("ใช้ครั้งละ " + step + " แต้ม", "กดเพื่อเปลี่ยนเป็น " + next, Material.COMPARATOR,
+                () -> stats(p, pet, next)));
+        if (plugin.getConfig().getBoolean("stats.reset-enabled"))
+            options.add(new Option("รีเซ็ต Stats", "คืนแต้มทั้งหมด", Material.WATER_BUCKET, () -> show(p, "ยืนยันรีเซ็ต?", List.of(
+                    new Option("ยืนยัน", "คืนแต้มทั้งหมด", Material.WATER_BUCKET, () -> {
+                        if (plugin.pets.of(p.getUniqueId()).contains(pet)) plugin.progress.reset(pet);
+                        stats(p, pet, step);
+                    }),
+                    new Option("ยกเลิก", "", Material.ARROW, () -> stats(p, pet, step))))));
+        options.add(new Option("กลับ", "", Material.ARROW, () -> detail(p, pet)));
+        show(p, "Stats | แต้ม " + pet.points, options);
     }
 
     private void show(Player p, String title, List<Option> options) {

@@ -52,7 +52,9 @@ final class PetRidingManager implements Listener {
         int s = (in.isRight() ? 1 : 0) - (in.isLeft() ? 1 : 0);
         Vector dir = forward.clone().multiply(f).add(right.multiply(s));
         if (dir.lengthSquared() > 0) dir.normalize();
-        double speed = value("speed", m);
+        Pet pet = plugin.pets.current(p.getUniqueId());
+        double speed = value("speed", m) * plugin.progress.multiplier(pet, PetStat.SPEED);
+        double jump = value("jump", m) * plugin.progress.multiplier(pet, PetStat.JUMP);
         boolean fly = listed("flying", m);
         boolean swim = listed("swimming", m) && m.isInWater();
 
@@ -68,7 +70,7 @@ final class PetRidingManager implements Listener {
             v.setY(m.getVelocity().getY());
             boolean wall = dir.lengthSquared() > 0 && !m.getLocation()
                     .add(dir.clone().multiply(m.getWidth() / 2 + 0.4)).getBlock().isPassable();
-            if (in.isJump() && m.isOnGround()) v.setY(value("jump", m));
+            if (in.isJump() && m.isOnGround()) v.setY(jump);
             else if (wall && m.getType().name().endsWith("SPIDER")) v.setY(0.3);   // ปีนกำแพง
             else if (wall && m.isOnGround()) v.setY(0.45);                          // ก้าวขึ้นบล็อก
             m.setVelocity(v);

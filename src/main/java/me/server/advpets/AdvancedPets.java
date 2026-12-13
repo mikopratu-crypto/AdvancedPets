@@ -15,6 +15,7 @@ public final class AdvancedPets extends JavaPlugin {
     PetManager pets;
     PetGUI gui;
     PetRidingManager riding;
+    PetProgress progress;
     private NamespacedKey tierKey, usesKey;
 
     @Override public void onEnable() {
@@ -31,6 +32,9 @@ public final class AdvancedPets extends JavaPlugin {
             return;
         }
         gui = new PetGUI(this);
+        progress = new PetProgress(this);
+        getServer().getPluginManager().registerEvents(progress, this);
+        getServer().getScheduler().runTaskTimer(this, progress::travel, 20L, 20L);
         riding = new PetRidingManager(this);
         getServer().getPluginManager().registerEvents(riding, this);
         getServer().getScheduler().runTaskTimer(this, riding::tick, 1L, 1L);

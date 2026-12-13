@@ -13,6 +13,7 @@ final class PetManager {
     private final Map<UUID, List<Pet>> pets = new HashMap<>();
     private final Map<UUID, Mob> active = new HashMap<>();
     private final Map<UUID, Pet> activePet = new HashMap<>();
+    private final Map<UUID, Double> baseHealth = new HashMap<>();
     final NamespacedKey petKey;
 
     PetManager(AdvancedPets plugin) {
@@ -85,11 +86,21 @@ final class PetManager {
         m.setCanPickupItems(false);
         m.setTarget(null);
         Bukkit.getMobGoals().removeAllGoals(m);
+        var health = m.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
+        if (health != null) baseHealth.put(pet.owner, health.getBaseValue());
+        plugin.progress.apply(m, pet, baseHealth.getOrDefault(pet.owner, 20.0));
         m.customName(title(pet));
         m.setCustomNameVisible(true);
         active.put(pet.owner, m);
         activePet.put(pet.owner, pet);
         return null;
+    }
+
+    void refresh(Pet pet) {
+        if (!isOut(pet)) return;
+        Mob m = active.get(pet.owner);
+        plugin.progress.apply(m, pet, baseHealth.getOrDefault(pet.owner, 20.0));
+        m.customName(title(pet));
     }
 
     boolean dismiss(UUID owner) {
@@ -121,7 +132,7 @@ final class PetManager {
             if (p.getWorld() != m.getWorld() || p.getLocation().distanceSquared(m.getLocation()) > far * far) {
                 m.teleport(p.getLocation());
             } else if (p.getLocation().distanceSquared(m.getLocation()) > near * near) {
-                m.getPathfinder().moveTo(p, 1.3);
+                m.getPathfinder().moveTo(p, 1.3 * plugin.progress.multiplier(activePet.get(id), PetStat.SPEED));
             }
         }
     }

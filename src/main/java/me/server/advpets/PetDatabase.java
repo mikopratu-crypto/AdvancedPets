@@ -19,6 +19,13 @@ final class PetDatabase {
         try (Statement s = db.createStatement()) {
             s.execute("CREATE TABLE IF NOT EXISTS pets(id TEXT PRIMARY KEY, owner TEXT, type TEXT, name TEXT, rarity TEXT,"
                     + "snapshot TEXT, level INT, exp INT, favorite INT, created INTEGER)");
+            // อัปเกรดฐานข้อมูลเดิมโดยไม่ลบสัตว์
+            Set<String> columns = new HashSet<>();
+            try (ResultSet q = s.executeQuery("PRAGMA table_info(pets)")) {
+                while (q.next()) columns.add(q.getString("name"));
+            }
+            if (!columns.contains("points")) s.execute("ALTER TABLE pets ADD COLUMN points INT DEFAULT 0");
+            if (!columns.contains("stats")) s.execute("ALTER TABLE pets ADD COLUMN stats TEXT DEFAULT ''");
         }
     }
 
@@ -37,6 +44,12 @@ final class PetDatabase {
                 p.exp = q.getInt("exp");
                 p.favorite = q.getInt("favorite") == 1;
                 p.created = q.getLong("created");
+                p.points = q.getInt("points");
+                String stats = q.getString("stats");
+                if (stats != null) for (String part : stats.split(",")) {
+                    String[] kv = part.split("=");
+                    if (kv.length == 2) p.stats.put(PetStat.valueOf(kv[0]), Integer.parseInt(kv[1]));
+                }
                 out.add(p);
             }
         }
@@ -44,8 +57,10 @@ final class PetDatabase {
     }
 
     void save(Pet p) {
-        execute("INSERT OR REPLACE INTO pets VALUES(?,?,?,?,?,?,?,?,?,?)", p.id.toString(), p.owner.toString(), p.type,
-                p.name, p.rarity, p.snapshot, p.level, p.exp, p.favorite ? 1 : 0, p.created);
+        String stats = String.join(",", p.stats.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList());
+        execute("INSERT OR REPLACE INTO pets(id,owner,type,name,rarity,snapshot,level,exp,favorite,created,points,stats)"
+                + " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", p.id.toString(), p.owner.toString(), p.type,
+                p.name, p.rarity, p.snapshot, p.level, p.exp, p.favorite ? 1 : 0, p.created, p.points, stats);
     }
 
     void delete(Pet p) { execute("DELETE FROM pets WHERE id=?", p.id.toString()); }

@@ -47,7 +47,12 @@ final class PetCommand implements TabExecutor {
             case "info" -> {
                 Pet pet = plugin.pets.current(p.getUniqueId());
                 if (pet == null) p.sendMessage("เรียกสัตว์ก่อน");
-                else p.sendMessage(plugin.pets.title(pet));
+                else plugin.progress.openInfo(p, pet);
+            }
+            case "stats", "upgrade" -> {
+                Pet pet = plugin.pets.current(p.getUniqueId());
+                if (pet == null) p.sendMessage("เรียกสัตว์ก่อน");
+                else plugin.gui.stats(p, pet, 1);
             }
             case "rename" -> {
                 Pet pet = plugin.pets.current(p.getUniqueId());
@@ -80,7 +85,7 @@ final class PetCommand implements TabExecutor {
 
     private void admin(CommandSender s, String[] a) {
         String sub = a.length < 2 ? "" : a[1].toLowerCase(Locale.ROOT);
-        if (!List.of("give", "crystal", "remove", "list", "reload").contains(sub)) {
+        if (!List.of("give", "crystal", "remove", "list", "reload", "setlevel", "setstat").contains(sub)) {
             s.sendMessage("/pet admin give | crystal | remove | list | reload");
             return;
         }
@@ -99,6 +104,32 @@ final class PetCommand implements TabExecutor {
                     .filter(x -> shortId(x).equalsIgnoreCase(a[3])).findFirst().orElse(null);
             if (pet == null) s.sendMessage("ไม่พบสัตว์ id " + a[3]);
             else { plugin.pets.remove(pet); s.sendMessage("ลบแล้ว"); }
+            return;
+        }
+        if (sub.equals("setlevel") || sub.equals("setstat")) {
+            var pet = plugin.pets.of(target.getUniqueId()).stream()
+                    .filter(x -> shortId(x).equalsIgnoreCase(a[3])).findFirst().orElse(null);
+            if (pet == null) { s.sendMessage("ไม่พบสัตว์ id " + a[3]); return; }
+            try {
+                if (sub.equals("setlevel")) {
+                    int level = Integer.parseInt(a[4]);
+                    if (level < 1 || level > plugin.progress.maxLevel()) throw new IllegalArgumentException();
+                    pet.level = level;
+                    pet.exp = 0;
+                    pet.stats.clear();
+                    pet.points = (level - 1) * plugin.progress.perLevel();
+                } else {
+                    PetStat stat = PetStat.valueOf(a[4].toUpperCase(Locale.ROOT));
+                    int value = Integer.parseInt(a[5]);
+                    if (value < 0 || value > plugin.getConfig().getInt("stats.max-stat-value")) throw new IllegalArgumentException();
+                    pet.stats.put(stat, value);
+                }
+            } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
+                s.sendMessage("ค่าไม่ถูกต้อง: setlevel <ผู้เล่น> <id> <เลเวล> | setstat <ผู้เล่น> <id> <stat> <ค่า>");
+                return;
+            }
+            plugin.progress.changed(pet);
+            s.sendMessage("เรียบร้อย");
             return;
         }
         int amount;
@@ -134,8 +165,8 @@ final class PetCommand implements TabExecutor {
 
     @Override public List<String> onTabComplete(CommandSender s, Command c, String label, String[] a) {
         List<String> base = a.length == 1
-                ? List.of("menu", "list", "capture", "summon", "ride", "dismiss", "info", "rename", "help", "admin")
-                : a.length == 2 && a[0].equals("admin") ? List.of("give", "crystal", "remove", "list", "reload") : null;
+                ? List.of("menu", "list", "capture", "summon", "ride", "stats", "upgrade", "dismiss", "info", "rename", "help", "admin")
+                : a.length == 2 && a[0].equals("admin") ? List.of("give", "crystal", "remove", "list", "reload", "setlevel", "setstat") : null;
         return base == null ? null : base.stream().filter(x -> x.startsWith(a[a.length - 1])).toList();
     }
 }

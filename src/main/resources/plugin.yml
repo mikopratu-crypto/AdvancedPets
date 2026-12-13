@@ -1,5 +1,5 @@
 name: AdvancedPets
-version: '0.2.0'
+version: '0.3.0'
 main: me.server.advpets.AdvancedPets
 api-version: '26.3'
 softdepend: [floodgate]
@@ -13,3 +13,5 @@ permissions:
   advancedpets.admin.remove: { default: op }
   advancedpets.admin.reload: { default: op }
   advancedpets.admin.list: { default: op }
+  advancedpets.admin.setlevel: { default: op }
+  advancedpets.admin.setstat: { default: op }

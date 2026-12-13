@@ -2,6 +2,19 @@ settings:
   max-stored-pets: 50
   follow-start-distance: 3
   teleport-distance: 20
+  max-pet-level: 100
+exp:
+  per-level: 100        # EXP ที่ต้องใช้ = เลเวล x ค่านี้
+  monster: 1
+  tough-monster: 3
+  boss: 50
+  travel-blocks: 200    # เดินทางกี่บล็อกได้ 1 EXP (0 = ปิด)
+stats:
+  points-per-level: 5
+  max-stat-value: 1000
+  reset-enabled: true
+  health-per-point: 1.0
+  per-point: { SPEED: 0.003, JUMP: 0.002 }   # เพิ่มเป็นสัดส่วนต่อแต้ม
 capture:
   enabled: true
   default-success-rate: 100
@@ -19,12 +32,12 @@ crystals:                       # bonus = ตัวคูณโอกาสจ�
   mythic: { name: "Mythic Capture Crystal", bonus: 3.0, uses: 10 }
 craft-basic-crystal: true       # กระจก 8 ล้อมไข่มุกเอนเดอร์
 rarity:                         # weight = โอกาสสุ่มได้, catch = ตัวคูณโอกาสจับ
-  COMMON: { weight: 50, catch: 1.0, color: white }
-  UNCOMMON: { weight: 25, catch: 0.9, color: green }
-  RARE: { weight: 15, catch: 0.75, color: blue }
-  EPIC: { weight: 7, catch: 0.6, color: dark_purple }
-  LEGENDARY: { weight: 2, catch: 0.45, color: gold }
-  MYTHIC: { weight: 1, catch: 0.3, color: light_purple }
+  COMMON: { weight: 50, catch: 1.0, color: white, bonus: 0 }
+  UNCOMMON: { weight: 25, catch: 0.9, color: green, bonus: 0.05 }
+  RARE: { weight: 15, catch: 0.75, color: blue, bonus: 0.1 }
+  EPIC: { weight: 7, catch: 0.6, color: dark_purple, bonus: 0.2 }
+  LEGENDARY: { weight: 2, catch: 0.45, color: gold, bonus: 0.35 }
+  MYTHIC: { weight: 1, catch: 0.3, color: light_purple, bonus: 0.5 }
 riding:
   enabled: true
   speed: 0.4
