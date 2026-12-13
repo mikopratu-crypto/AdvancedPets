@@ -10,7 +10,7 @@ exp:
   boss: 50
   travel-blocks: 200    # เดินทางกี่บล็อกได้ 1 EXP (0 = ปิด)
 stats:
-  points-per-level: 1
+  points-per-level: 2
   max-stat-value: 1000
   reset-enabled: true
   health-per-point: 1.0
