@@ -54,6 +54,21 @@ final class PetCommand implements TabExecutor {
                 if (pet == null) p.sendMessage("เรียกสัตว์ก่อน");
                 else plugin.gui.stats(p, pet, 1);
             }
+            case "mode" -> {
+                Pet pet = plugin.pets.current(p.getUniqueId());
+                String error = pet == null ? "เรียกสัตว์ก่อน"
+                        : plugin.combat.setMode(pet, a.length > 1 ? a[1] : "");
+                p.sendMessage(error != null ? error : "โหมด: " + pet.mode);
+            }
+            case "target" -> {
+                String error = plugin.combat.command(p, p.getTargetEntity(30));
+                p.sendMessage(error != null ? error : "สั่งโจมตีแล้ว");
+            }
+            case "skill" -> {
+                Pet pet = plugin.pets.current(p.getUniqueId());
+                if (pet == null) p.sendMessage("เรียกสัตว์ก่อน");
+                else plugin.gui.skills(p, pet);
+            }
             case "rename" -> {
                 Pet pet = plugin.pets.current(p.getUniqueId());
                 String name = String.join(" ", Arrays.copyOfRange(a, 1, a.length)).trim();
@@ -165,7 +180,7 @@ final class PetCommand implements TabExecutor {
 
     @Override public List<String> onTabComplete(CommandSender s, Command c, String label, String[] a) {
         List<String> base = a.length == 1
-                ? List.of("menu", "list", "capture", "summon", "ride", "stats", "upgrade", "dismiss", "info", "rename", "help", "admin")
+                ? List.of("menu", "list", "capture", "summon", "ride", "stats", "upgrade", "mode", "target", "skill", "dismiss", "info", "rename", "help", "admin")
                 : a.length == 2 && a[0].equals("admin") ? List.of("give", "crystal", "remove", "list", "reload", "setlevel", "setstat") : null;
         return base == null ? null : base.stream().filter(x -> x.startsWith(a[a.length - 1])).toList();
     }

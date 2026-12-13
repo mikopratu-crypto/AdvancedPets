@@ -80,7 +80,7 @@ final class PetListener implements Listener {
         if (pet(source.getCausingEntity()) || pet(source.getDirectEntity())) e.setCancelled(true);
     }
     @EventHandler(ignoreCancelled = true)
-    public void onTarget(EntityTargetEvent e) { if (pet(e.getEntity()) || pet(e.getTarget())) e.setCancelled(true); }
+    public void onTarget(EntityTargetEvent e) { if (pet(e.getEntity())) e.setCancelled(true); }
     @EventHandler(ignoreCancelled = true)
     public void onPrime(ExplosionPrimeEvent e) { block(e, e.getEntity()); }
     @EventHandler(ignoreCancelled = true)
@@ -101,6 +101,8 @@ final class PetListener implements Listener {
     public void onDrop(EntityDropItemEvent e) { block(e, e.getEntity()); }
     @EventHandler(ignoreCancelled = true)
     public void onLeash(PlayerLeashEntityEvent e) { block(e, e.getEntity()); }
+    @EventHandler(ignoreCancelled = true)
+    public void onSplit(SlimeSplitEvent e) { block(e, e.getEntity()); }
     @EventHandler public void onDeath(EntityDeathEvent e) {
         if (!pet(e.getEntity())) return;
         e.getDrops().clear();

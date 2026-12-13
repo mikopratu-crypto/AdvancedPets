@@ -65,6 +65,8 @@ final class PetManager {
     /** คืน null เมื่อสำเร็จ หรือข้อความบอกสาเหตุ */
     String summon(Player player, Pet pet) {
         if (!pet.owner.equals(player.getUniqueId()) || !of(pet.owner).contains(pet)) return "ไม่พบสัตว์ตัวนี้";
+        long wait = (pet.reviveAt - System.currentTimeMillis()) / 1000;
+        if (wait > 0) return "สัตว์ยังพักอยู่ อีก " + wait + " วินาที";
         dismiss(pet.owner);
         Location at = player.getLocation();
         Entity spawned;
@@ -82,7 +84,7 @@ final class PetManager {
         m.getPersistentDataContainer().set(petKey, PersistentDataType.STRING, pet.id.toString());
         m.setPersistent(false);          // ข้อมูลจริงอยู่ในฐานข้อมูล กันตัวซ้ำหลังรีสตาร์ต
         m.setRemoveWhenFarAway(false);
-        m.setInvulnerable(true);         // เฟส 1 ยังไม่มีการต่อสู้
+        m.setInvulnerable(false);
         m.setCanPickupItems(false);
         m.setTarget(null);
         Bukkit.getMobGoals().removeAllGoals(m);
@@ -112,6 +114,16 @@ final class PetManager {
         return true;
     }
 
+    void forget(UUID owner) {
+        activePet.remove(owner);
+        active.remove(owner);
+    }
+
+    UUID ownerOf(Entity e) {
+        for (var entry : active.entrySet()) if (entry.getValue().equals(e)) return entry.getKey();
+        return null;
+    }
+
     void dismissAll() { new ArrayList<>(active.keySet()).forEach(this::dismiss); }
 
     void remove(Pet p) {
@@ -129,6 +141,7 @@ final class PetManager {
             if (p == null || !m.isValid()) { dismiss(id); continue; }
             if (m.getPassengers().contains(p)) continue;
             m.setGravity(true);
+            if (plugin.combat.fighting(id)) continue;
             if (p.getWorld() != m.getWorld() || p.getLocation().distanceSquared(m.getLocation()) > far * far) {
                 m.teleport(p.getLocation());
             } else if (p.getLocation().distanceSquared(m.getLocation()) > near * near) {

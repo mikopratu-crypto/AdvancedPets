@@ -26,6 +26,7 @@ final class PetDatabase {
             }
             if (!columns.contains("points")) s.execute("ALTER TABLE pets ADD COLUMN points INT DEFAULT 0");
             if (!columns.contains("stats")) s.execute("ALTER TABLE pets ADD COLUMN stats TEXT DEFAULT ''");
+            if (!columns.contains("mode")) s.execute("ALTER TABLE pets ADD COLUMN mode TEXT DEFAULT 'DEFENSIVE'");
         }
     }
 
@@ -45,6 +46,7 @@ final class PetDatabase {
                 p.favorite = q.getInt("favorite") == 1;
                 p.created = q.getLong("created");
                 p.points = q.getInt("points");
+                p.mode = q.getString("mode");
                 String stats = q.getString("stats");
                 if (stats != null) for (String part : stats.split(",")) {
                     String[] kv = part.split("=");
@@ -58,9 +60,9 @@ final class PetDatabase {
 
     void save(Pet p) {
         String stats = String.join(",", p.stats.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList());
-        execute("INSERT OR REPLACE INTO pets(id,owner,type,name,rarity,snapshot,level,exp,favorite,created,points,stats)"
-                + " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", p.id.toString(), p.owner.toString(), p.type,
-                p.name, p.rarity, p.snapshot, p.level, p.exp, p.favorite ? 1 : 0, p.created, p.points, stats);
+        execute("INSERT OR REPLACE INTO pets(id,owner,type,name,rarity,snapshot,level,exp,favorite,created,points,stats,mode)"
+                + " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)", p.id.toString(), p.owner.toString(), p.type,
+                p.name, p.rarity, p.snapshot, p.level, p.exp, p.favorite ? 1 : 0, p.created, p.points, stats, p.mode);
     }
 
     void delete(Pet p) { execute("DELETE FROM pets WHERE id=?", p.id.toString()); }

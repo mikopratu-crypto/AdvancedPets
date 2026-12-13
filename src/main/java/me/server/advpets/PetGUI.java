@@ -56,6 +56,12 @@ final class PetGUI implements Listener {
                     if (error != null) p.sendMessage(error);
                 }),
                 new Option("Stats และอัปเกรด", "แต้มเหลือ " + pet.points, Material.EXPERIENCE_BOTTLE, () -> stats(p, pet, 1)),
+                new Option("โหมด: " + pet.mode, "กดเพื่อเปลี่ยน", Material.IRON_SWORD, () -> {
+                    int next = (PetCombat.MODES.indexOf(pet.mode) + 1) % PetCombat.MODES.size();
+                    plugin.combat.setMode(pet, PetCombat.MODES.get(next));
+                    detail(p, pet);
+                }),
+                new Option("สกิล", "ใช้อัตโนมัติตอนต่อสู้", Material.ENCHANTED_BOOK, () -> skills(p, pet)),
                 new Option(pet.favorite ? "เลิกเป็นตัวโปรด" : "ตั้งเป็นตัวโปรด", "ตัวโปรดแสดงก่อน", Material.NETHER_STAR, () -> {
                     pet.favorite = !pet.favorite;
                     plugin.database.save(pet);
@@ -94,6 +100,21 @@ final class PetGUI implements Listener {
                     new Option("ยกเลิก", "", Material.ARROW, () -> stats(p, pet, step))))));
         options.add(new Option("กลับ", "", Material.ARROW, () -> detail(p, pet)));
         show(p, "Stats | แต้ม " + pet.points, options);
+    }
+
+    void skills(Player p, Pet pet) {
+        if (!plugin.pets.of(p.getUniqueId()).contains(pet)) return;
+        List<Option> options = new ArrayList<>();
+        var skills = PetSkill.of(pet.type);
+        for (int i = 0; i < skills.size(); i++) {
+            PetSkill skill = skills.get(i);
+            int unlock = i == 0 ? 5 : 15;
+            options.add(new Option(skill.label, pet.level >= unlock
+                    ? "คูลดาวน์ " + skill.cooldown + " วิ | สแตมินา " + skill.stamina
+                    : "ปลดล็อกที่ Lv." + unlock, Material.ENCHANTED_BOOK, () -> skills(p, pet)));
+        }
+        options.add(new Option("กลับ", "", Material.ARROW, () -> detail(p, pet)));
+        show(p, "Skills", options);
     }
 
     private void show(Player p, String title, List<Option> options) {

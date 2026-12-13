@@ -10,7 +10,7 @@ exp:
   boss: 50
   travel-blocks: 200    # เดินทางกี่บล็อกได้ 1 EXP (0 = ปิด)
 stats:
-  points-per-level: 5
+  points-per-level: 1
   max-stat-value: 1000
   reset-enabled: true
   health-per-point: 1.0
@@ -50,5 +50,13 @@ riding:
     WOLF: { speed: 0.6 }
     CAMEL: { jump: 0.95 }
     SLIME: { jump: 1.1 }
+combat:
+  enabled: true
+  base-damage: 2.0
+  damage-per-point: 0.2
+  attack-cooldown-ms: 1200
+  rest-seconds: 60      # สัตว์หมดแรงแล้วต้องพักกี่วินาที
+skills:
+  disabled: []
 database:
   file: pets.db

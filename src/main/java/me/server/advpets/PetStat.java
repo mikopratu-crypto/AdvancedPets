@@ -6,12 +6,12 @@ enum PetStat {
     HEALTH("เลือด", Material.APPLE, true),
     SPEED("ความเร็ว", Material.SUGAR, true),
     JUMP("กระโดด", Material.RABBIT_FOOT, true),
-    DAMAGE("โจมตี", Material.IRON_SWORD, false),
-    DEFENSE("ป้องกัน", Material.SHIELD, false),
-    STAMINA("สแตมินา", Material.BREAD, false),
-    ATTACK_SPEED("ความเร็วโจมตี", Material.FEATHER, false),
-    CRIT_CHANCE("โอกาสคริติคอล", Material.FLINT, false),
-    CRIT_DAMAGE("ดาเมจคริติคอล", Material.BLAZE_POWDER, false);
+    DAMAGE("โจมตี", Material.IRON_SWORD, true),
+    DEFENSE("ป้องกัน", Material.SHIELD, true),
+    STAMINA("สแตมินา", Material.BREAD, true),
+    ATTACK_SPEED("ความเร็วโจมตี", Material.FEATHER, true),
+    CRIT_CHANCE("โอกาสคริติคอล", Material.FLINT, true),
+    CRIT_DAMAGE("ดาเมจคริติคอล", Material.BLAZE_POWDER, true);
 
     final String label;
     final Material icon;
